@@ -96,6 +96,15 @@ Measured contrast ratios per tile (WCAG AA requires 4.5:1):
 Switching style while **Preview** is running restarts the preview cycle, so you
 can compare styles with all the HR zones simulated.
 
+## What's new in the next version (not released yet)
+
+- **mph, °F, feet and miles** when the Karoo's profile is set to imperial: speed, temperature and the distance to the next turn.
+- **Fixes**
+  - The grade never shows "-0%", and decimals use a dot whatever the language.
+  - Gears and heart-rate zone are rounded instead of cut.
+  - Live values no longer flash over the preview in the settings; turning the overlay off ends the preview too.
+  - A corner borrowed from another metric no longer redraws the overlay twice.
+
 ## What's new in 1.1.2
 
 - **Bug fix, reported on Reddit: the To next turn tile always showed 0 m.** The
