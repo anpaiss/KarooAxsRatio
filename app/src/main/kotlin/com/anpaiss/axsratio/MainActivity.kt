@@ -68,6 +68,7 @@ class MainActivity : AppCompatActivity() {
             if (prefs.enabled) {
                 prefs.enabled = false
                 OverlayService.stop(this)
+                endPreview()   // the service is gone: no preview left to stop
             } else {
                 prefs.enabled = true
                 OverlayService.start(this)
@@ -119,12 +120,23 @@ class MainActivity : AppCompatActivity() {
                 val newSlot = slotValues[position]
                 if (prefs.slotFor(metric) == newSlot) return
                 prefs.setSlotFor(metric, newSlot)
+                if (Metric.values().none { prefs.slotFor(it) != Slot.OFF }) endPreview()
                 refreshSpinners()
                 refresh()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
         spinners[metric] = sp
+    }
+
+    private fun endPreview() {
+        previewBtn.removeCallbacks(previewAutoStop)
+        previewing = false
+    }
+
+    override fun onDestroy() {
+        previewBtn.removeCallbacks(previewAutoStop)
+        super.onDestroy()
     }
 
     override fun onResume() {

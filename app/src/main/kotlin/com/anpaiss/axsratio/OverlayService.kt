@@ -28,6 +28,7 @@ import io.hammerhead.karooext.models.DataType
 import io.hammerhead.karooext.models.OnStreamState
 import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.StreamState
+import io.hammerhead.karooext.models.UserProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,6 +36,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 class OverlayService : Service() {
 
@@ -48,10 +50,13 @@ class OverlayService : Service() {
         val background: GradientDrawable,
     )
 
+    // All the state below is touched on the main thread only: the Karoo's consumers are called on Binder threads,
+    // so each one hands its event to [scope] (Gemini, 6/12/2026)
     private val metricViews = mutableMapOf<Metric, MetricView>()
     private val lastValues  = mutableMapOf<Metric, Double?>()
     @Volatile private var hrZone: Int? = null
     @Volatile private var style = TileStyle.VIVID
+    private var units = Units.METRIC
 
     // Visibili solo con registrazione attiva (o preview) e schermo acceso:
     // fuori corsa le overlay coprirebbero le schermate di sistema (impostazioni,
@@ -75,11 +80,16 @@ class OverlayService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var previewJob: Job? = null
     private var karooConnected = false
+    private var rebuildJob: Job? = null
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key.startsWith(Prefs.KEY_SLOT_PREFIX) || key == Prefs.KEY_TILE_STYLE) {
-            scope.launch { rebuild() }
-        }
+        if (key == null || key.startsWith(Prefs.KEY_SLOT_PREFIX) || key == Prefs.KEY_TILE_STYLE) scheduleRebuild()
+    }
+
+    /** One rebuild for a change that writes several keys (a corner taken from another metric: two keys, two calls). */
+    private fun scheduleRebuild() {
+        rebuildJob?.cancel()
+        rebuildJob = scope.launch { rebuild() }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -105,8 +115,10 @@ class OverlayService : Service() {
         karoo = KarooSystemService(applicationContext)
         karoo.connect { connected ->
             Log.i(TAG, "Karoo connected=$connected")
-            karooConnected = connected
-            if (connected) scope.launch { rebuild() }
+            scope.launch {
+                karooConnected = connected
+                if (connected) scheduleRebuild()
+            }
         }
         prefs.sp.registerOnSharedPreferenceChangeListener(prefsListener)
     }
@@ -128,13 +140,26 @@ class OverlayService : Service() {
             if (metric == Metric.HR) hrPlaced = true
         }
         if (hrPlaced && karooConnected) subscribeHrZone()
-        if (karooConnected) subscribeRideState()
+        if (karooConnected) { subscribeRideState(); subscribeUnits() }
     }
 
     private fun subscribeRideState() {
         consumerIds += karoo.addConsumer { state: RideState ->
-            rideActive = state is RideState.Recording
-            applyVisibility()
+            scope.launch {
+                rideActive = state is RideState.Recording
+                applyVisibility()
+            }
+        }
+    }
+
+    /** mph, °F and feet/miles for the riders who chose them on the Karoo. */
+    private fun subscribeUnits() {
+        consumerIds += karoo.addConsumer { p: UserProfile ->
+            scope.launch {
+                val u = Units(p.preferredUnit.distance == UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                    p.preferredUnit.temperature == UserProfile.PreferredUnit.UnitType.IMPERIAL)
+                if (u != units) { units = u; metricViews.keys.forEach { render(it) } }
+            }
         }
     }
 
@@ -142,7 +167,7 @@ class OverlayService : Service() {
 
     private fun applyVisibility() {
         val vis = if (shouldShow()) View.VISIBLE else View.GONE
-        metricViews.values.forEach { mv -> mv.view.post { mv.view.visibility = vis } }
+        metricViews.values.forEach { mv -> mv.view.visibility = vis }
     }
 
     private fun addMetricView(metric: Metric, slot: Slot) {
@@ -153,7 +178,7 @@ class OverlayService : Service() {
             textSize = metric.textSizeSp.toFloat()
             setTypeface(typeface, Typeface.BOLD)
             includeFontPadding = false
-            text = "-"
+            text = metric.format(null, units)
             visibility = if (shouldShow()) View.VISIBLE else View.GONE
         }
         val bg = GradientDrawable().apply {
@@ -187,8 +212,13 @@ class OverlayService : Service() {
             OnStreamState.StartStreaming(metric.streamType), { _ -> }, {}
         ) { event: OnStreamState ->
             val dp = (event.state as? StreamState.Streaming)?.dataPoint
-            lastValues[metric] = dp?.let { it.values[metric.field] ?: it.singleValue }
-            render(metric)
+            val v = dp?.let { it.values[metric.field] ?: it.singleValue }
+            scope.launch {
+                // the preview's steps are on the tiles: a live value would flash over them
+                if (previewActive) return@launch
+                lastValues[metric] = v
+                render(metric)
+            }
         }
     }
 
@@ -196,20 +226,20 @@ class OverlayService : Service() {
         consumerIds += karoo.addConsumer(
             OnStreamState.StartStreaming(DataType.Type.HR_ZONE), { _ -> }, {}
         ) { event: OnStreamState ->
-            hrZone = (event.state as? StreamState.Streaming)?.dataPoint?.let { it.values[DataType.Field.HR_ZONE] ?: it.singleValue }?.toInt()
-            render(Metric.HR)
+            val z = (event.state as? StreamState.Streaming)?.dataPoint?.let { it.values[DataType.Field.HR_ZONE] ?: it.singleValue }?.roundToInt()
+            scope.launch {
+                if (previewActive) return@launch
+                hrZone = z
+                render(Metric.HR)
+            }
         }
     }
 
     private fun render(metric: Metric) {
         val mv = metricViews[metric] ?: return
         val value  = lastValues[metric]
-        val text   = metric.format(value)
-        val colors = style.colorsFor(metric, value, hrZone)
-        mv.view.post {
-            mv.view.text = text
-            applyColors(mv.view, mv.background, colors)
-        }
+        mv.view.text = metric.format(value, units)
+        applyColors(mv.view, mv.background, style.colorsFor(metric, value, hrZone))
     }
 
     /**
@@ -313,9 +343,12 @@ class OverlayService : Service() {
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { prefs.sp.unregisterOnSharedPreferenceChangeListener(prefsListener) }
         scope.cancel()
-        consumerIds.forEach { runCatching { karoo.removeConsumer(it) } }
+        // karoo is not set when the service stopped at once for the missing overlay permission
+        if (::karoo.isInitialized) {
+            consumerIds.forEach { runCatching { karoo.removeConsumer(it) } }
+            runCatching { karoo.disconnect() }
+        }
         consumerIds.clear()
-        runCatching { karoo.disconnect() }
         metricViews.values.forEach { mv -> runCatching { windowManager?.removeView(mv.view) } }
         metricViews.clear()
         windowManager = null
@@ -345,11 +378,10 @@ class OverlayService : Service() {
 
         fun start(ctx: Context) {
             val intent = Intent(ctx, OverlayService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ctx.startForegroundService(intent)
-            } else {
-                ctx.startService(intent)
-            }
+            // Android 12+ may refuse a foreground service started from the background (boot, update)
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(intent) else ctx.startService(intent)
+            }.onFailure { Log.w(TAG, "Overlay service not started: $it") }
         }
 
         fun stop(ctx: Context) {

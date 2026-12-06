@@ -1,5 +1,7 @@
 package com.anpaiss.axsratio
 
+import kotlin.math.roundToInt
+
 /** Colori risolti per una tile: sfondo, testo e bordo opzionale. */
 data class TileColors(
     val bg: Int,
@@ -26,7 +28,7 @@ enum class TileStyle(val label: String) {
      */
     fun colorsFor(metric: Metric, value: Double?, hrZone: Int?): TileColors {
         val zone     = if (metric == Metric.HR) hrZone else null
-        val gearHigh = metric == Metric.GEAR && (value?.toInt() ?: 0) >= 10
+        val gearHigh = metric == Metric.GEAR && (value?.roundToInt() ?: 0) >= 10
 
         return when (this) {
             VIVID -> when {

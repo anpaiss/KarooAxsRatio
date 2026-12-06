@@ -58,7 +58,8 @@ val generateManifest by tasks.registering {
     inputs.property("version", version); inputs.property("code", code); inputs.property("notes", notes)
     outputs.file(out)
     doLast {
-        fun q(v: String) = "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\""
+        fun q(v: String) = "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
+            .replace("\r", "\\r").replace("\t", "\\t") + "\""
         val shots = listOf("vivid", "outline", "pastel", "ink", "settings")
             .joinToString(", ") { q("https://raw.githubusercontent.com/anpaiss/KarooAxsRatio/master/docs/screenshot-$it.png") }
         out.asFile.writeText(
@@ -90,4 +91,5 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.kotlinx.coroutines.android)
+    testImplementation("junit:junit:4.13.2")
 }
