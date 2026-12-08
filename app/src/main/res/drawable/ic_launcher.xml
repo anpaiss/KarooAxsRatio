@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ride HUD: the ride screen with a tile in each corner, over a route -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
@@ -7,7 +8,22 @@
     <path
         android:fillColor="#FF5823"
         android:pathData="M4,4h40v40h-40z" />
+    <!-- screen -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M16.6,9 h14.8 a2.6,2.6 0 0 1 2.6,2.6 v24.8 a2.6,2.6 0 0 1 -2.6,2.6 h-14.8 a2.6,2.6 0 0 1 -2.6,-2.6 v-24.8 a2.6,2.6 0 0 1 2.6,-2.6 z" />
+    <!-- corner tiles -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M24,12 L18,36 L24,30 L30,36 Z" />
+        android:pathData="M17.4,11.4 h3.4 a1,1 0 0 1 1,1 v2.4 a1,1 0 0 1 -1,1 h-3.4 a1,1 0 0 1 -1,-1 v-2.4 a1,1 0 0 1 1,-1 z
+            M27.2,11.4 h3.4 a1,1 0 0 1 1,1 v2.4 a1,1 0 0 1 -1,1 h-3.4 a1,1 0 0 1 -1,-1 v-2.4 a1,1 0 0 1 1,-1 z
+            M17.4,32.2 h3.4 a1,1 0 0 1 1,1 v2.4 a1,1 0 0 1 -1,1 h-3.4 a1,1 0 0 1 -1,-1 v-2.4 a1,1 0 0 1 1,-1 z
+            M27.2,32.2 h3.4 a1,1 0 0 1 1,1 v2.4 a1,1 0 0 1 -1,1 h-3.4 a1,1 0 0 1 -1,-1 v-2.4 a1,1 0 0 1 1,-1 z" />
+    <!-- route -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M19,29.6 C30.5,27 17.5,21 29,18.4" />
 </vector>
