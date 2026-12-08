@@ -7,7 +7,7 @@
 
 *Formerly AXS Ratio: same app, new name. An update installs over it and keeps your settings.*
 
-> **Stable 1.1.2** — install the APK from the [latest release](../../releases/latest).
+> **Stable 1.2.0** — install the APK from the [latest release](../../releases/latest).
 
 A lightweight extension for the Hammerhead Karoo that draws small, always-visible
 metric tiles in the four corners of the ride screen, on top of whatever page you
@@ -99,9 +99,12 @@ Measured contrast ratios per tile (WCAG AA requires 4.5:1):
 Switching style while **Preview** is running restarts the preview cycle, so you
 can compare styles with all the HR zones simulated.
 
-## What's new in the next version (not released yet)
+## What's new in 1.2.0
+
+**AXS Ratio is now Ride HUD.** Same app, same settings, a name that says what it does: small tiles with the numbers you choose, in the corners of every ride page. Updating keeps everything. It has a new icon too.
 
 - **mph, °F, feet and miles** when the Karoo's profile is set to imperial: speed, temperature and the distance to the next turn.
+- **The left tiles leave the radar bar visible**: they start past the radar strip on the left edge, as the popups do.
 - **Fixes**
   - The grade never shows "-0%", and decimals use a dot whatever the language.
   - Gears and heart-rate zone are rounded instead of cut.
