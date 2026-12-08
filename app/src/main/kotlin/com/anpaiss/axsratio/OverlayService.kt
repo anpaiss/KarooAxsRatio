@@ -199,7 +199,9 @@ class OverlayService : Service() {
         ).apply {
             gravity = slot.gravityFlags
             val isTop = (slot.gravityFlags and Gravity.VERTICAL_GRAVITY_MASK) == Gravity.TOP
-            x = dpI(MARGIN_DP)
+            // Left corners: start past the Karoo's radar bar on the left edge, as the popups do
+            val isLeft = slot == Slot.TL || slot == Slot.BL
+            x = if (isLeft) (resources.displayMetrics.widthPixels * RADAR_STRIP).toInt() else dpI(MARGIN_DP)
             y = dpI(if (isTop) MARGIN_DP + 2 else MARGIN_DP)
         }
 
@@ -363,6 +365,8 @@ class OverlayService : Service() {
         private const val CH_ID     = "axs_ratio_overlay"
         private const val NOTIF_ID  = 1
         private const val MARGIN_DP = 2
+        /** Width kept free on the left for the radar bar: the same 12 % the popups of the other extensions leave. */
+        private const val RADAR_STRIP = 0.12f
 
         const val ACTION_PREVIEW      = "com.anpaiss.axsratio.PREVIEW"
         const val ACTION_STOP_PREVIEW = "com.anpaiss.axsratio.STOP_PREVIEW"
