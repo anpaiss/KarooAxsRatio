@@ -3,14 +3,17 @@
   <img alt="Downloads and latest release" src="https://gist.githubusercontent.com/anpaiss/78cf5eb76ad50594402b9778008a00a8/raw/KarooAxsRatio-card-light.svg">
 </picture>
 
-# Karoo AXS Ratio — Corner Overlay for Hammerhead Karoo
+# Ride HUD for Karoo
+
+*Formerly AXS Ratio: same app, new name. An update installs over it and keeps your settings.*
 
 > **Stable 1.1.2** — install the APK from the [latest release](../../releases/latest).
 
-A lightweight Hammerhead Karoo extension that draws small, always-visible metric
-tiles in the four corners of the ride screen, on top of whatever page you are
-viewing. It was born to keep the current **SRAM AXS rear gear** in sight at all
-times, and grew to show a handful of other live ride metrics.
+A lightweight extension for the Hammerhead Karoo that draws small, always-visible
+metric tiles in the four corners of the ride screen, on top of whatever page you
+are viewing. It was born to keep the current **rear gear** of an electronic
+groupset in sight at all times, and grew to show a handful of other live ride
+metrics.
 
 ## Screenshots
 
@@ -33,7 +36,7 @@ moves the previous metric to *Off*.
 
 | Metric        | Notes |
 |---------------|-------|
-| **Gear**      | Current AXS rear gear/cog. Tile turns black for cogs ≥ 10. |
+| **Gear**      | Current rear gear/cog, as the Karoo reads it from an electronic groupset. Tile turns black for cogs ≥ 10. |
 | **HR**        | Heart rate, with the tile colored by HR zone (see below). |
 | **Power**     | Watts. |
 | **Cadence**   | RPM. |
@@ -138,10 +141,10 @@ can compare styles with all the HR zones simulated.
 
 ## Install
 
-1. Download `KarooAxsRatio.apk` from the [latest release](../../releases/latest).
-2. Sideload it onto the Karoo (e.g. `adb install -r KarooAxsRatio.apk`, or copy and
+1. Download `RideHUD.apk` from the [latest release](../../releases/latest).
+2. Sideload it onto the Karoo (e.g. `adb install -r RideHUD.apk`, or copy and
    open it on the device).
-3. Open **AXS Ratio** from the app list.
+3. Open **Ride HUD** from the app list.
 4. Grant the **overlay** ("Display over other apps") permission when prompted.
 5. Tap **Enable Overlay**, then assign each metric to a corner.
 6. Use **Preview** to cycle through placed metrics and check positioning.
@@ -154,8 +157,9 @@ Preview), so they never get in the way on system screens.
 > (debug-signed) requires a one-time uninstall/reinstall — overlay settings
 > will need to be set again.
 
-From 1.1.1 the APK declares `https://github.com/anpaiss/KarooAxsRatio/releases/latest/download/manifest.json`
-as its `MANIFEST_URL`, and every release carries that file next to the APK: that
+From 1.1.1 the APK declares the `manifest.json` of the latest release as its `MANIFEST_URL`
+(`https://github.com/anpaiss/RideHUD/releases/latest/download/manifest.json`; APKs before the rename point to
+the old repository name, which GitHub forwards here), and every release carries that file next to the APK: that
 is what lets the Karoo Extension Library list the app and offer updates.
 
 ### Publishing a release (maintainer notes)
@@ -166,7 +170,7 @@ is what lets the Karoo Extension Library list the app and offer updates.
    (`signing.*`). The build also writes `app/manifest.json` with the same version
    and code.
 3. Create the GitHub release for tag `vX.Y.Z` (not a pre-release: `latest` only
-   resolves to stable releases) and attach **both** files, `KarooAxsRatio.apk` and
+   resolves to stable releases) and attach **both** files, `RideHUD.apk` and
    `manifest.json`, with exactly those names — both URLs are fixed.
 
 ## Build from source
@@ -199,12 +203,14 @@ Personal project, shared as-is. Feedback and issues welcome.
 
 ## Support
 
-Karoo AXS Ratio is free and open source, and will stay that way. If it made a ride better, you can [buy me a coffee on Ko-fi](https://ko-fi.com/anpaiss): it pays for the small things, a development board, a 3D-printed case, a few hours of testing on the trails.
+Ride HUD is free and open source, and will stay that way. If it made a ride better, you can [buy me a coffee on Ko-fi](https://ko-fi.com/anpaiss): it pays for the small things, a development board, a 3D-printed case, a few hours of testing on the trails.
 
 ## License
 
 MIT License — see [LICENSE](LICENSE) for details.
 
 Built with [karoo-ext](https://github.com/hammerheadnav/karoo-ext) by Hammerhead, licensed under the Apache License 2.0.
+
+Ride HUD is an independent project, not affiliated with or endorsed by SRAM or Hammerhead. Hammerhead and Karoo are trademarks of SRAM, LLC.
 
 If you build on this code, or on its ideas, a mention is much appreciated: a link to this repository is enough.

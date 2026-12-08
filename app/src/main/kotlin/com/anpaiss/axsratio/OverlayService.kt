@@ -262,11 +262,11 @@ class OverlayService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(
-                NotificationChannel(CH_ID, "AXS Ratio Overlay", NotificationManager.IMPORTANCE_MIN)
+                NotificationChannel(CH_ID, "Ride HUD overlay", NotificationManager.IMPORTANCE_MIN)
             )
         }
         val n: Notification = NotificationCompat.Builder(this, CH_ID)
-            .setContentTitle("AXS Ratio")
+            .setContentTitle("Ride HUD")
             .setContentText("Overlay active")
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setOngoing(true)

@@ -47,7 +47,7 @@ android {
 // Karoo extension manifest: the JSON the Karoo fetches from MANIFEST_URL (see
 // AndroidManifest.xml) to list the app in its Extension Library and offer
 // updates. Written on every build to app/manifest.json (ignored); attach it to
-// each GitHub release next to KarooAxsRatio.apk. latestVersionCode must be the
+// each GitHub release next to RideHUD.apk. latestVersionCode must be the
 // versionCode of that APK — it is what decides whether an update is offered.
 // Schema: io.hammerhead.karooext.models.KarooAppManifest.
 val generateManifest by tasks.registering {
@@ -61,17 +61,17 @@ val generateManifest by tasks.registering {
         fun q(v: String) = "\"" + v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")
             .replace("\r", "\\r").replace("\t", "\\t") + "\""
         val shots = listOf("vivid", "outline", "pastel", "ink", "settings")
-            .joinToString(", ") { q("https://raw.githubusercontent.com/anpaiss/KarooAxsRatio/master/docs/screenshot-$it.png") }
+            .joinToString(", ") { q("https://raw.githubusercontent.com/anpaiss/RideHUD/master/docs/screenshot-$it.png") }
         out.asFile.writeText(
             """
             {
-              "label": "AXS Ratio",
+              "label": "Ride HUD",
               "packageName": "com.anpaiss.axsratio",
-              "latestApkUrl": "https://github.com/anpaiss/KarooAxsRatio/releases/latest/download/KarooAxsRatio.apk",
+              "latestApkUrl": "https://github.com/anpaiss/RideHUD/releases/latest/download/RideHUD.apk",
               "latestVersion": ${q(version)},
               "latestVersionCode": $code,
               "developer": "Andrea Paissan",
-              "description": ${q("Small, always-visible metric tiles in the four corners of the ride screen, on top of whatever page you are viewing: SRAM AXS gear, heart rate, power, cadence, speed, grade, temperature, distance to next turn. Four tile styles, all readable in direct sunlight.")},
+              "description": ${q("Small, always-visible metric tiles in the four corners of the ride screen, on top of whatever page you are viewing: rear gear of an electronic groupset, heart rate, power, cadence, speed, grade, temperature, distance to the next turn. Four tile styles, all readable in direct sunlight. Formerly AXS Ratio.")},
               "releaseNotes": ${q(notes)},
               "screenshotUrls": [$shots],
               "tags": ["performance"]

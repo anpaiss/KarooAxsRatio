@@ -24,5 +24,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KaroAxsRatio"
+rootProject.name = "RideHUD"
 include(":app")

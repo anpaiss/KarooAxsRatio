@@ -22,7 +22,7 @@
              URL never changes. -->
         <meta-data
             android:name="io.hammerhead.karooext.MANIFEST_URL"
-            android:value="https://github.com/anpaiss/KarooAxsRatio/releases/latest/download/manifest.json" />
+            android:value="https://github.com/anpaiss/RideHUD/releases/latest/download/manifest.json" />
 
         <activity
             android:name=".MainActivity"
