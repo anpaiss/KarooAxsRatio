@@ -26,6 +26,8 @@ enum class Metric(
     GRADE    ("Grade",       DataType.Type.ELEVATION_GRADE,       DataType.Field.ELEVATION_GRADE, 64, 40, 20),
     TEMP     ("Temp",        DataType.Type.TEMPERATURE,           DataType.Field.TEMPERATURE, 52, 40, 22),
     DIST_TURN("To next turn",DataType.Type.DISTANCE_TO_NEXT_TURN, DataType.Field.DISTANCE_TO_NEXT_TURN, 72, 40, 20),
+    /** The Karoo's GPS accuracy in metres, from its location stream. The tile takes its colour. */
+    GPS      ("GPS",         DataType.Type.LOCATION,              DataType.Field.LOC_ACCURACY, 56, 40, 20),
     ;
 
     /** The tile's text; the Karoo streams speed in m/s, temperature in °C, distance in metres. */
@@ -40,6 +42,9 @@ enum class Metric(
         // rounded first: -0.2 % is "+0%", not "-0%"
         GRADE              -> value?.let { String.format(Locale.US, "%+d%%", it.roundToInt()) } ?: "-"
         TEMP               -> value?.let { "${(if (units.imperialTemperature) it * 9 / 5 + 32 else it).roundToInt()}°" } ?: "-"
+        GPS                -> value?.takeIf { it >= 0 }?.let {
+            if (units.imperialDistance) "${(it * M_TO_FT).roundToInt()}ft" else "${it.roundToInt()}m"
+        } ?: "GPS"
         DIST_TURN          -> value?.takeIf { it >= 0 }?.let {
             if (units.imperialDistance) {
                 val ft = (it * M_TO_FT).roundToInt()

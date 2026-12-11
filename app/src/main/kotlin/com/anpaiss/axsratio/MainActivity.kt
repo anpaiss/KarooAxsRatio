@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         bindSpinner(Metric.GRADE,     R.id.sp_grade)
         bindSpinner(Metric.TEMP,      R.id.sp_temp)
         bindSpinner(Metric.DIST_TURN, R.id.sp_dist_turn)
+        bindSpinner(Metric.GPS,       R.id.sp_gps)
 
         permissionBtn.setOnClickListener {
             startActivity(

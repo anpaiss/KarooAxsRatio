@@ -118,5 +118,10 @@
             <Spinner android:id="@+id/sp_dist_turn" style="@style/MetricSpinner" />
         </LinearLayout>
 
+        <LinearLayout style="@style/MetricRow">
+            <TextView style="@style/MetricLabel" android:text="GPS accuracy" />
+            <Spinner android:id="@+id/sp_gps" style="@style/MetricSpinner" />
+        </LinearLayout>
+
     </LinearLayout>
 </ScrollView>

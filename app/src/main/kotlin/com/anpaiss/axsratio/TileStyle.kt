@@ -27,6 +27,8 @@ enum class TileStyle(val label: String) {
      * value/hrZone null = tile senza dati, usa i colori di default dello stile.
      */
     fun colorsFor(metric: Metric, value: Double?, hrZone: Int?): TileColors {
+        // The GPS tile is filled with green, orange or red in every style: the colour is what it says
+        if (metric == Metric.GPS) return levelColors(gpsLevel(value))
         val zone     = if (metric == Metric.HR) hrZone else null
         val gearHigh = metric == Metric.GEAR && (value?.roundToInt() ?: 0) >= 10
 
@@ -74,7 +76,23 @@ enum class TileStyle(val label: String) {
         }
     }
 
+    /** Green, orange, red for 0, 1, 2, grey when not known: Pastel takes the light shades, the other styles the full ones. */
+    private fun levelColors(level: Int?): TileColors = when (level) {
+        0 -> if (this == PASTEL) TileColors(0xFFA5D6A7.toInt(), BLACK) else TileColors(0xFF2E7D32.toInt(), WHITE)  // 12.8:1, 5.1:1
+        1 -> if (this == PASTEL) TileColors(0xFFFFCC80.toInt(), BLACK) else TileColors(0xFFEF6C00.toInt(), BLACK)  // 14.2:1, 6.8:1
+        2 -> if (this == PASTEL) TileColors(0xFFEF9A9A.toInt(), BLACK) else TileColors(0xFFC62828.toInt(), WHITE)  //  9.8:1, 5.6:1
+        else -> TileColors(0xFF616161.toInt(), WHITE)                                                                //  6.2:1
+    }
+
     companion object {
+        /** GPS accuracy (m) as 0 good (up to 5 m), 1 fair (up to 15 m), 2 poor; null when not known. */
+        fun gpsLevel(metres: Double?): Int? = when {
+            metres == null || metres < 0 -> null
+            metres <= 5.0  -> 0
+            metres <= 15.0 -> 1
+            else           -> 2
+        }
+
         const val ACCENT = 0xFFFF5823.toInt()
         private const val BLACK = 0xFF000000.toInt()
         private const val WHITE = 0xFFFFFFFF.toInt()

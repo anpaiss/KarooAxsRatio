@@ -54,6 +54,7 @@ class OverlayService : Service() {
     // so each one hands its event to [scope] (Gemini, 6/12/2026)
     private val metricViews = mutableMapOf<Metric, MetricView>()
     private val lastValues  = mutableMapOf<Metric, Double?>()
+    private var gpsLogged = false
     @Volatile private var hrZone: Int? = null
     @Volatile private var style = TileStyle.VIVID
     private var units = Units.METRIC
@@ -214,7 +215,9 @@ class OverlayService : Service() {
             OnStreamState.StartStreaming(metric.streamType), { _ -> }, {}
         ) { event: OnStreamState ->
             val dp = (event.state as? StreamState.Streaming)?.dataPoint
-            val v = dp?.let { it.values[metric.field] ?: it.singleValue }
+            val v = if (metric == Metric.GPS) dp?.values?.get(metric.field)  // the location's first value is the latitude
+                    else dp?.let { it.values[metric.field] ?: it.singleValue }
+            if (metric == Metric.GPS && !gpsLogged) { gpsLogged = dp != null; Log.i(TAG, "GPS state: ${event.state}") }
             scope.launch {
                 // the preview's steps are on the tiles: a live value would flash over them
                 if (previewActive) return@launch
@@ -329,6 +332,7 @@ class OverlayService : Service() {
         Metric.GRADE     -> PREVIEW_GRADE[i]
         Metric.TEMP      -> PREVIEW_TEMP[i]
         Metric.DIST_TURN -> PREVIEW_DIST_TURN[i]
+        Metric.GPS       -> PREVIEW_GPS[i]
     }
 
     private fun previewHrZoneAt(i: Int): Int = when {
@@ -379,6 +383,7 @@ class OverlayService : Service() {
         private val PREVIEW_GRADE     = doubleArrayOf(-10.0,  -8.0,  -5.0,  -2.0,   0.0,   2.0,   5.0,   8.0,  10.0,   7.0,   3.0,  -3.0)
         private val PREVIEW_TEMP      = doubleArrayOf(  0.0,   5.0,  10.0,  15.0,  18.0,  20.0,  22.0,  25.0,  28.0,  30.0,  22.0,  15.0)
         private val PREVIEW_DIST_TURN = doubleArrayOf(  5.0,  25.0,  80.0, 150.0, 300.0, 500.0, 800.0,1200.0,2500.0,5000.0, 800.0, 200.0)
+        private val PREVIEW_GPS       = doubleArrayOf(  3.0,   4.0,   5.0,   8.0,  12.0,  20.0,  35.0,  15.0,   9.0,   6.0,   4.0,   3.0)
 
         fun start(ctx: Context) {
             val intent = Intent(ctx, OverlayService::class.java)
